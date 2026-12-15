@@ -4,6 +4,7 @@ Code Gangen is een 3D-game in de browser. De student loopt door een gebouw dat e
 
 Een (stand-alone)demo is hier te vinden: https://martenschukkink.github.io/c-sharp-learning-game/
 
+De game is ook als app te draaien in [NexEd](https://nexed.com/).
 Je uploadt de app één keer naar NexEd en vult per exercise de C#-code in. De game bouwt de kamers zelf op uit de code.
 
 ## Wat zit er in deze map

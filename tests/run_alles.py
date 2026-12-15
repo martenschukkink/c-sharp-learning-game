@@ -12,7 +12,7 @@ from pathlib import Path
 from speel_level import speel, ROOT
 
 VERWACHT = {
-    'voorbeelden/1-variabelen.cs': ['Sam is 17', '5'],
+    'voorbeelden/1-variabelen.cs': ['Sam is 16', 'Sam is 17', 'De prijs is: 2.5', 'De prijs is nu: 5'],
     'voorbeelden/2-if-else.cs': ['5'],
     'voorbeelden/3-en-of.cs': ['Poort dicht'],
     'voorbeelden/4-for.cs': ['30'],
