@@ -1,7 +1,4 @@
-// Code Gangen – voorbeeldlevel: && en ||
-window.LEVEL = {
-  titel: 'Condities combineren met && en ||',
-  code: `
+// Titel: Condities combineren met && en ||
 int energie = 5;
 bool heeftKaart = true;
 
@@ -22,5 +19,3 @@ else
 {
     Console.WriteLine("Rust uit");
 }
-`,
-};

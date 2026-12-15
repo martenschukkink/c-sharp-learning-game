@@ -1,13 +1,32 @@
 /* =====================================================================
    Code Gangen – engine
-   Leest window.LEVEL (uit level.js), zet de C#-code om in een gebouw
-   (elke regel een kamer) en laat de speler het programma doorlopen.
+   Haalt de C#-code op uit de instellingen van de exercise in NexEd
+   (config.schema.json), zet die om in een gebouw (elke regel een kamer)
+   en laat de speler het programma doorlopen.
    Je hoeft dit bestand niet aan te passen om een nieuw level te maken.
    ===================================================================== */
 (async function () {
 'use strict';
 
-const LEVEL = window.LEVEL || {};
+const NEXED = /^https:\/\/(?:[a-z0-9-]+\.)?app\.nexed\.com$/;
+
+// Instellingen per exercise (config.schema.json). Lege velden stuurt NexEd niet mee.
+// Geeft null als er geen antwoord komt. Los geopend is er geen NexEd; dan gebruiken
+// alleen de tests window.__testConfig (testhaak, zie tests/speel_level.py).
+function nexedConfig(timeoutMs = 3000) {
+  if (window.parent === window) return Promise.resolve(window.__testConfig || null);
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { removeEventListener('message', onMessage); resolve(null); }, timeoutMs);
+    function onMessage(e) {
+      if (e.source !== window.parent || !NEXED.test(e.origin) || !e.data || e.data.type !== 'nexed:config') return;
+      clearTimeout(timer); removeEventListener('message', onMessage);
+      const r = e.data.result;
+      resolve(r && typeof r === 'object' && !Array.isArray(r) ? r : {});
+    }
+    addEventListener('message', onMessage);
+    try { window.parent.postMessage({ type: 'nexed:config' }, '*'); } catch (e) { clearTimeout(timer); resolve(null); }
+  });
+}
 const CELL = 2, H = 3.4, EYE = 1.6, RAD = 0.45, SPEED = 5.5;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -520,14 +539,99 @@ function buildLevel(prog) {
 // =====================================================================
 // 4. Level laden (met duidelijke foutmelding voor de docent)
 // =====================================================================
+// Kopregels in de code zelf (handig in een .cs-bestand of in het code-veld van NexEd):
+//   // Titel: …   titel op het startscherm
+//   // Intro: …   introtekst op het startscherm
+//   // Uitleg: …  extra uitleg bij de eerstvolgende coderegel (meerdere regels achter elkaar worden samengevoegd)
+// Deze regels verdwijnen uit de code die de student ziet; de regelnummers tellen zonder ze.
 function normalize(code) {
-  let lines = String(code || '').replace(/\t/g, '    ').replace(/\r/g, '').split('\n');
-  while (lines.length && !lines[0].trim()) lines.shift();
-  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
-  const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
-  return lines.map(l => l.slice(Number.isFinite(ind) ? ind : 0)).join('\n');
+  const meta = { uitleg: {} };
+  let rows = [], pend = [];
+  String(code || '').replace(/\t/g, '    ').replace(/\r/g, '').split('\n').forEach((l, n) => {
+    const m = l.match(/^\s*\/\/\s*(titel|intro|uitleg)\s*:\s*(.*?)\s*$/i);
+    if (!m) { rows.push({ l, n: n + 1, uitleg: l.trim() && pend.length ? pend.splice(0).join(' ') : null }); return; }
+    const k = m[1].toLowerCase();
+    if (k === 'uitleg') pend.push(m[2]); else meta[k] = m[2];
+  });
+  while (rows.length && !rows[0].l.trim()) rows.shift();
+  while (rows.length && !rows[rows.length - 1].l.trim()) rows.pop();
+  const ind = Math.min(...rows.filter(r => r.l.trim()).map(r => r.l.match(/^ */)[0].length));
+  rows.forEach((r, i) => { if (r.uitleg) meta.uitleg[i + 1] = r.uitleg; });
+  meta.bronregel = [0, ...rows.map(r => r.n)];   // regel in de code → regel in wat er ingevoerd is (met kopregels)
+  meta.code = rows.map(r => r.l.slice(Number.isFinite(ind) ? ind : 0)).join('\n');
+  return meta;
 }
-const CODE = normalize(LEVEL.code);
+
+// De code komt uit de instellingen van de exercise (veld 'code').
+// - In NexEd (ingebed): geen code → melding, verder niets. Een fout in de code → foutscherm (loaderr).
+// - Los geopend: de gebruiker kiest zelf: eigen code plakken of openen, of de demo (demo.cs) spelen.
+const INGEBED = window.parent !== window;
+const CONFIG = await nexedConfig();
+let BRON;
+if (CONFIG && typeof CONFIG.code === 'string' && CONFIG.code.trim()) BRON = CONFIG.code;
+else if (INGEBED) {
+  $('geenCodeMsg').innerHTML = CONFIG
+    ? 'Voor deze exercise is geen C#-code ingesteld. De docent vult die in bij de exercise, onder <b>App-configuratie</b>, in het veld <b>C#-code</b>.'
+    : 'NexEd heeft de instellingen van deze exercise niet doorgegeven, dus de game weet niet welke code hij moet bouwen. Laad de pagina opnieuw; blijft dit gebeuren, controleer dan de app en de exercise in NexEd.';
+  $('intro').classList.add('hidden');
+  $('geencode').classList.remove('hidden');
+  return;
+}
+else BRON = await vraagCode();
+
+function vraagCode() {
+  return new Promise(resolve => {
+    const ta = $('codeInput'), fout = $('codeInputErr');
+    $('intro').classList.add('hidden');
+    $('codevraag').classList.remove('hidden');
+    ta.focus();
+    ta.addEventListener('keydown', e => {   // Tab zet vier spaties in plaats van naar de knop te springen
+      if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); }
+    });
+    function bouw() {
+      const src = ta.value;
+      if (!src.trim()) { fout.textContent = 'Plak of typ eerst C#-code, open een .cs-bestand of speel de demo.'; return; }
+      const meta = normalize(src);
+      try { check(parse(meta.code)); }   // fout? dan meteen hier tonen, zodat je hem kunt verbeteren
+      catch (err) {
+        if (!(err instanceof CodeError)) console.error(err);
+        const regel = err.line && (meta.bronregel[err.line] || err.line);   // tel zoals in het tekstvak
+        fout.textContent = (regel ? `Regel ${regel}: ` : '') + err.message;
+        return;
+      }
+      $('codevraag').classList.add('hidden');
+      $('intro').classList.remove('hidden');
+      resolve(src);
+    }
+    $('btnCode').addEventListener('click', bouw);
+    // Demo: demo.cs naast index.html. Bij dubbelklikken (file://) blokkeert de browser fetch;
+    // dan kan de gebruiker demo.cs zelf kiezen via 'Open .cs-bestand'.
+    $('btnDemo').addEventListener('click', async () => {
+      try {
+        const r = await fetch('./demo.cs', { cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        ta.value = await r.text();
+      } catch (e) {
+        fout.textContent = 'demo.cs kon niet geladen worden. Dat gebeurt als je index.html met een dubbelklik opent: de browser laat de pagina dan geen bestanden lezen. Kies demo.cs (in de map app) met "Open .cs-bestand".';
+        return;
+      }
+      bouw();
+    });
+    $('btnFile').addEventListener('click', () => $('codeFile').click());
+    $('codeFile').addEventListener('change', async () => {
+      const f = $('codeFile').files[0];
+      if (!f) return;
+      ta.value = await f.text();
+      $('codeFile').value = '';
+      fout.textContent = '';
+      bouw();
+    });
+  });
+}
+const META = normalize(BRON);
+const CODE = META.code;
+// titel, intro en uitleg komen uit de kopregels in de code (zie normalize)
+const LEVEL = { code: BRON, titel: META.titel, intro: META.intro, uitleg: META.uitleg };
 const CODE_LINES = CODE.split('\n');
 let PROG, LAYOUT;
 try {
@@ -1378,7 +1482,6 @@ function drawMinimap(t) {
 // =====================================================================
 // 11. NexEd: inleveren (alleen als NexEd dat toestaat)
 // =====================================================================
-const NEXED = /^https:\/\/(?:[a-z0-9-]+\.)?app\.nexed\.com$/;
 let nexedOrigin = null, handin = null;
 addEventListener('message', e => {
   if (!NEXED.test(e.origin)) return;

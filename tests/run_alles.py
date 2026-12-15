@@ -7,31 +7,31 @@ Voeg je een voorbeeld of testlevel toe, zet dan hieronder de verwachte console-u
 (of het begin van de verwachte foutmelding) erbij.
 """
 import asyncio, os, sys
+sys.stdout.reconfigure(encoding='utf-8')  # pijltjes in de uitvoer, ook in een Windows-console
 from pathlib import Path
 from speel_level import speel, ROOT
 
 VERWACHT = {
-    'voorbeelden/1-variabelen.js': ['Sam is 17', '5'],
-    'voorbeelden/2-if-else.js': ['5'],
-    'voorbeelden/3-en-of.js': ['Poort dicht'],
-    'voorbeelden/4-for.js': ['30'],
-    'voorbeelden/5-while.js': ['Stappen: 2'],
-    'voorbeelden/6-alles.js': ['Poort dicht', '30'],
-    'app/level.js': ['=== Kassabon ===', 'Product: Chips', 'Aantal: 3', 'Prijs per stuk: 1.5', 'Op voorraad: True',
-                     '5x Cola', 'Op voorraad: False', 'Bedankt!'],
-    'tests/testlevels/genest.js': ['vier', 'agroot', '2', '2.5', 'x=5!', 'False'],
-    'tests/testlevels/loop-na-loop.js': ['0', '3'],
-    'tests/testlevels/interpolatie.js': ['x=2 {x} a False 2.5', 'ronde 0', 'ronde 1', 'geen gaten'],
+    'voorbeelden/1-variabelen.cs': ['Sam is 17', '5'],
+    'voorbeelden/2-if-else.cs': ['5'],
+    'voorbeelden/3-en-of.cs': ['Poort dicht'],
+    'voorbeelden/4-for.cs': ['30'],
+    'voorbeelden/5-while.cs': ['Stappen: 2'],
+    'voorbeelden/6-alles.cs': ['Poort dicht', '30'],
+    'app/demo.cs': ['Poort dicht', '30'],   # de demo bij een los geopende app
+    'tests/testlevels/genest.cs': ['vier', 'agroot', '2', '2.5', 'x=5!', 'False'],
+    'tests/testlevels/loop-na-loop.cs': ['0', '3'],
+    'tests/testlevels/interpolatie.cs': ['x=2 {x} a False 2.5', 'ronde 0', 'ronde 1', 'geen gaten'],
 }
 FOUTEN = {
-    'tests/testlevels/fout-onbekende-variabele.js': "Regel 2: De variabele 'b' bestaat (hier) niet",
-    'tests/testlevels/fout-puntkomma.js': "Regel 1: Verwacht ';'",
-    'tests/testlevels/fout-type.js': 'Regel 2: Een int past niet in een variabele van type string',
-    'tests/testlevels/fout-dubbel.js': "Regel 3: De variabele 'a' bestaat al",
-    'tests/testlevels/fout-conditie.js': 'Regel 2: Een conditie moet true of false opleveren',
-    'tests/testlevels/fout-interpolatie-variabele.js': "Regel 2: De variabele 'b' bestaat (hier) niet",
-    'tests/testlevels/fout-interpolatie-expressie.js': 'Regel 2: Tussen { } in een $-tekst mag alleen de naam van een variabele staan',
-    'tests/testlevels/fout-interpolatie-buiten-console.js': 'Regel 2: Een $-tekst werkt (nog) alleen als hele invoer',
+    'tests/testlevels/fout-onbekende-variabele.cs': "Regel 2: De variabele 'b' bestaat (hier) niet",
+    'tests/testlevels/fout-puntkomma.cs': "Regel 1: Verwacht ';'",
+    'tests/testlevels/fout-type.cs': 'Regel 2: Een int past niet in een variabele van type string',
+    'tests/testlevels/fout-dubbel.cs': "Regel 3: De variabele 'a' bestaat al",
+    'tests/testlevels/fout-conditie.cs': 'Regel 2: Een conditie moet true of false opleveren',
+    'tests/testlevels/fout-interpolatie-variabele.cs': "Regel 2: De variabele 'b' bestaat (hier) niet",
+    'tests/testlevels/fout-interpolatie-expressie.cs': 'Regel 2: Tussen { } in een $-tekst mag alleen de naam van een variabele staan',
+    'tests/testlevels/fout-interpolatie-buiten-console.cs': 'Regel 2: Een $-tekst werkt (nog) alleen als hele invoer',
 }
 
 

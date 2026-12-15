@@ -1,9 +1,9 @@
 """Speelt een Code Gangen-level automatisch uit in een headless browser.
 
 Gebruik:
-    python tests/speel_level.py voorbeelden/4-for.js            # snel, met nep-three.js
-    python tests/speel_level.py voorbeelden/4-for.js --fout     # kies bij elke conditie eerst de verkeerde deur
-    python tests/speel_level.py voorbeelden/4-for.js --echt     # echte three.js (app/three.min.js) + WebGL
+    python tests/speel_level.py voorbeelden/4-for.cs            # snel, met nep-three.js
+    python tests/speel_level.py voorbeelden/4-for.cs --fout     # kies bij elke conditie eerst de verkeerde deur
+    python tests/speel_level.py voorbeelden/4-for.cs --echt     # echte three.js (app/three.min.js) + WebGL
 
 Nodig: pip install playwright && playwright install chromium
 
@@ -18,12 +18,13 @@ from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / 'app'
-STUB = (ROOT / 'tests' / 'three-stub.js').read_text()
+STUB = (ROOT / 'tests' / 'three-stub.js').read_text(encoding='utf-8')
 DIRS = {(0, 1): 0, (0, -1): math.pi, (1, 0): -math.pi / 2, (-1, 0): math.pi / 2}   # richting → kijkhoek (yaw)
 
 
 async def speel(level, fout=False, echt=False, chrome=None, screenshot=None):
-    level_src = Path(level).read_text()
+    # De code komt in NexEd uit de instellingen (nexed:config); hier via de testhaak window.__testConfig.
+    config = 'window.__testConfig = ' + json.dumps({'code': Path(level).read_text(encoding='utf-8')}) + ';'
     res = {'level': str(level), 'loaderr': None, 'finished': False, 'console': [], 'vars': {}, 'leaks': [], 'stuck': None, 'errors': []}
     args = ['--no-sandbox']
     if echt:
@@ -37,13 +38,12 @@ async def speel(level, fout=False, echt=False, chrome=None, screenshot=None):
             u = r.request.url
             if u.endswith('/three.min.js') and not echt:
                 await r.fulfill(body=STUB, content_type='application/javascript')
-            elif u.endswith('/level.js'):
-                await r.fulfill(body=level_src, content_type='application/javascript')
             elif u.startswith('file:'):
                 await r.continue_()
             else:
                 await r.abort()
         await pg.route('**/*', route)
+        await pg.add_init_script(config)
         await pg.goto((APP / 'index.html').as_uri())
         await pg.wait_for_timeout(2500 if echt else 1500)
         if await pg.is_visible('#loaderr'):

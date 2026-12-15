@@ -1,7 +1,4 @@
-// Code Gangen – voorbeeldlevel: alles samen
-window.LEVEL = {
-  titel: 'Variabelen, if, &&, || en for',
-  code: `
+// Titel: Variabelen, if, &&, || en for
 int sleutels = 0;
 sleutels = sleutels + 1;
 
@@ -46,5 +43,3 @@ for (int i = 0; i < 3; i++)
 }
 
 Console.WriteLine(munten);
-`,
-};

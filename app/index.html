@@ -135,6 +135,8 @@ kbd{font-family:var(--mono);font-size:12px;background:#162036;border:1px solid #
 #loaderrCode span{display:inline-block;width:30px;color:#3d4a63}
 #loaderrCode .errline{background:rgba(255,77,109,.15);border-left:3px solid var(--bad)}
 #loaderrMsg{color:var(--bad);font-weight:600}
+#codeInput{display:block;box-sizing:border-box;width:100%;height:280px;resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.5;color:#e6edf7;background:#0f1728;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px;tab-size:4;white-space:pre}
+#codeInputErr{color:var(--bad);font-weight:600;min-height:1.5em}
 
 /* kleinere schermen, bijvoorbeeld ingebed in een NexEd-pagina */
 @media (max-width:1180px){
@@ -232,16 +234,38 @@ kbd{font-family:var(--mono);font-size:12px;background:#162036;border:1px solid #
 <div class="overlay hidden" id="loaderr">
   <div class="card">
     <h1>Fout in het <span>level</span></h1>
-    <p class="sub">De code in <code>level.js</code> kan niet worden gelezen. Pas de regel hieronder aan.</p>
+    <p class="sub">De C#-code in de instellingen van deze exercise (<b>App-configuratie</b>) kan niet worden gebruikt. Pas de regel hieronder aan. Ben je student? Laat het je docent weten.</p>
     <p id="loaderrMsg"></p>
     <div id="loaderrCode"></div>
     <p>Ondersteund: variabelen (<code>int</code>, <code>double</code>, <code>bool</code>, <code>string</code>), toekenningen (<code>=</code>, <code>+=</code>, <code>++</code> …), <code>if</code>/<code>else</code>, <code>for</code>, <code>while</code>, <code>Console.Write</code> en <code>Console.WriteLine</code>. Zie README.md.</p>
   </div>
 </div>
 
+<div class="overlay hidden" id="codevraag">
+  <div class="card">
+    <h1>Code <span>Gangen</span></h1>
+    <p class="sub">Je hebt de game los geopend, zonder NexEd. Speel de demo, of plak of open je eigen C#-code (bijvoorbeeld een bestand uit <code>voorbeelden/</code>).</p>
+    <div class="btns" style="margin:0 0 14px"><button class="primary" id="btnDemo">Speel de demo</button></div>
+    <textarea id="codeInput" spellcheck="false" placeholder="// Titel: Mijn level&#10;int x = 5;&#10;Console.WriteLine(x);"></textarea>
+    <p id="codeInputErr"></p>
+    <div class="btns">
+      <button class="primary" id="btnCode">Bouw het gebouw</button>
+      <button id="btnFile">Open .cs-bestand</button>
+      <input type="file" id="codeFile" accept=".cs,.txt,text/plain" hidden>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="geencode">
+  <div class="card">
+    <h1>Geen <span>code</span></h1>
+    <p class="sub" id="geenCodeMsg"></p>
+    <p>Ben je student? Laat het je docent weten.</p>
+  </div>
+</div>
+
 <!-- three.js r128: altijd de eigen kopie naast index.html, nooit van een CDN -->
 <script src="./three.min.js"></script>
-<script src="./level.js"></script>
 <script src="./engine.js"></script>
 </body>
 </html>

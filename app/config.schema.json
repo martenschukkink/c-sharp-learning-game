@@ -1,0 +1,9 @@
+{
+  "code": {
+    "type": "string",
+    "name": "C#-code",
+    "description": "De code die de student doorloopt; elke regel wordt een kamer. Kopregels (de student ziet ze niet): '// Titel: …' en '// Intro: …' voor het startscherm, '// Uitleg: …' voor extra uitleg bij de eerstvolgende coderegel. Je kunt een bestand uit voorbeelden/ in z'n geheel plakken.",
+    "multiline": true,
+    "required": true
+  }
+}

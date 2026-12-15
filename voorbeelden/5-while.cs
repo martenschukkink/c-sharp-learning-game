@@ -1,7 +1,4 @@
-// Code Gangen – voorbeeldlevel: while-loop
-window.LEVEL = {
-  titel: 'Herhalen met een while-loop',
-  code: `
+// Titel: Herhalen met een while-loop
 int energie = 10;
 int stappen = 0;
 while (energie > 4)
@@ -10,5 +7,3 @@ while (energie > 4)
     stappen++;
 }
 Console.WriteLine("Stappen: " + stappen);
-`,
-};

@@ -1,7 +1,4 @@
-// Code Gangen – voorbeeldlevel: if en if-else
-window.LEVEL = {
-  titel: 'Keuzes maken met if en else',
-  code: `
+// Titel: Keuzes maken met if en else
 int sleutels = 0;
 sleutels = sleutels + 1;
 
@@ -20,5 +17,3 @@ else
     energie = energie + 2;
 }
 Console.WriteLine(energie);
-`,
-};

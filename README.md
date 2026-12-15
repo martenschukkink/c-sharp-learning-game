@@ -1,6 +1,6 @@
 # Code Gangen – handleiding voor docenten
 
-Code Gangen is een 3D-game in de browser. De student loopt door een gebouw dat een C#-programma is: elke regel code is een kamer. Je maakt per exercise een eigen level door alleen `level.js` aan te passen. De game bouwt de kamers zelf op uit de code.
+Code Gangen is een 3D-game in de browser. De student loopt door een gebouw dat een C#-programma is: elke regel code is een kamer. Je uploadt de app één keer naar NexEd en vult per exercise de C#-code in. De game bouwt de kamers zelf op uit de code.
 
 ## Wat zit er in deze map
 
@@ -8,8 +8,9 @@ Code Gangen is een 3D-game in de browser. De student loopt door een gebouw dat e
 app/                  ← dit is de NexEd-app (deze map upload je)
   index.html          scherm en opmaak
   engine.js           de game zelf (niet aanpassen)
-  level.js            JOUW level: de code die de student doorloopt
-voorbeelden/          kant-en-klare levels om te kopiëren naar app/level.js
+  config.schema.json  het veld "C#-code" dat je per exercise invult
+  demo.cs             de demo als je de game los opent (niet nodig in NexEd)
+voorbeelden/          kant-en-klare levels als .cs-bestand
 tests/                automatische tests (zie CLAUDE.md)
 tools/                maak_nexed_zip.py: maakt een uploadklare zip
 CLAUDE.md             technische notities, voor jezelf of voor Claude Code
@@ -18,30 +19,31 @@ README.md             deze handleiding
 
 ## Een level maken
 
-Open `app/level.js` en zet je eigen C#-code tussen de backticks:
+Een level is gewone C#-code met een paar kopregels in commentaar. Schrijf het als `.cs`-bestand in je editor
+(dan heb je C#-kleuren), of begin met een bestand uit `voorbeelden/`:
 
-```js
-window.LEVEL = {
-  titel: 'Variabelen declareren en wijzigen',
-  code: `
+```csharp
+// Titel: Variabelen declareren en wijzigen
 int leeftijd = 16;
+// Uitleg: Sam is jarig! Kijk hoe de oude waarde verdwijnt.
 leeftijd = leeftijd + 1;
 Console.WriteLine(leeftijd);
-`,
-  uitleg: {
-    2: 'Sam is jarig! Kijk hoe de oude waarde verdwijnt.',
-  },
-};
 ```
 
-- **titel**: verschijnt op het startscherm.
-- **code**: de C#-code. Inspringen mag; witregels en commentaar (`//`) ook.
-- **uitleg** (optioneel): extra tekst per regelnummer. Die verschijnt onder de uitleg die de game zelf geeft.
-- **intro** (optioneel): vervangt de introtekst op het startscherm.
+- `// Titel: …`: verschijnt op het startscherm.
+- `// Intro: …` (optioneel): vervangt de introtekst op het startscherm.
+- `// Uitleg: …` (optioneel): extra tekst bij de eerstvolgende coderegel, onder de uitleg die de game zelf geeft.
+  Je hoeft dus geen regelnummers bij te houden. Meerdere `// Uitleg:`-regels achter elkaar worden één tekst.
+- De student ziet de kopregels niet, en de regelnummers tellen zonder ze. Inspringen, witregels en gewoon commentaar
+  (`//`) mogen ook.
 
-Of kopieer een bestand uit `voorbeelden/` over `app/level.js` heen.
+Plak de hele code in het veld *C#-code* van de exercise (zie *In NexEd zetten*). Zit er een fout in, dan toont de
+game welke regel en waarom.
 
-Testen: open `app/index.html` in je browser (dubbelklikken werkt). Zit er een fout in je code, dan zie je meteen welke regel en waarom.
+Testen zonder NexEd: open `app/index.html` in je browser (dubbelklikken werkt). Je kiest dan zelf: **Speel de demo**
+(`app/demo.cs`), plak of typ code in het tekstvak, of kies een bestand met **Open .cs-bestand**. Bij dubbelklikken
+blokkeert de browser het automatisch inlezen van `demo.cs`; kies `demo.cs` dan via **Open .cs-bestand**, of start een
+webserver in de map `app` (`python -m http.server`) en open `http://localhost:8000`.
 
 ## Welke C# werkt
 
@@ -75,8 +77,8 @@ Tip: houd een level kort (5 tot 15 regels). Elke regel is een kamer, en een loop
 ## In NexEd zetten
 
 1. **three.js zit erbij.** `app/three.min.js` (three.js r128) hoort bij de app en moet altijd mee in de zip. De game laadt three.js nooit van internet.
-2. **Zippen.** Maak een zip van de map `app` (of van de bestanden erin). NexEd pakt één map in de zip vanzelf uit. Of gebruik `python tools/maak_nexed_zip.py voorbeelden/4-for.js`: die maakt in `dist/` een zip met precies de bestanden die nodig zijn, met het gekozen level.
-3. **Uploaden** als app in NexEd. Elke upload is een nieuwe versie die alle bestanden vervangt; maak dus per level een eigen app.
+2. **Zippen.** Maak een zip van de map `app` (of van de bestanden erin). NexEd pakt één map in de zip vanzelf uit. Of gebruik `python tools/maak_nexed_zip.py`: die maakt `dist/code-gangen.zip` met precies de bestanden die nodig zijn.
+3. **Uploaden** als app in NexEd. Dat hoeft maar één keer: de code staat niet in de app, maar in de exercise.
 4. **In een exercise zetten** via `/` in de Exercise Editor, of in Markdown:
 
    ```
@@ -84,6 +86,12 @@ Tip: houd een level kort (5 tot 15 regels). Elke regel is een kamer, en een loop
    ```
 
    Een hoogte van 700 pixels of meer werkt het best; met `allowFullscreen` kan de student de game schermvullend spelen.
+5. **Code invullen** bij de exercise onder *App-configuratie*, in het veld *C#-code*.
+
+In NexEd kan de student zelf geen code invoeren. Is het veld leeg (ook op de probeerpagina *Probeer de app*, daar zijn
+de instellingen altijd leeg) of geeft NexEd geen instellingen door, dan toont de game de melding **Geen code**. Zit er
+een fout in de code, dan toont de game **Fout in het level** met de regel en de reden. In beide gevallen staat erbij
+dat een student het de docent moet laten weten. Let op: studenten kunnen de ingevulde code zien.
 
 ## Goed om te weten
 

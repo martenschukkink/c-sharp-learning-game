@@ -1,4 +1,4 @@
-window.LEVEL = { titel: 'Test genest', code: `
+// Titel: Test genest
 int x = 7;
 for (int i = 0; i < 2; i++)
 {
@@ -35,4 +35,3 @@ s += "!";
 Console.WriteLine(s);
 bool b = !(x > 3) || false;
 Console.WriteLine(b);
-` };
